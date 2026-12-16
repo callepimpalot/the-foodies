@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Check, X, Pencil, BookOpen, Sparkles, Eye } from 'lucide-react';
-import { REJECTION_REASONS } from '../lib/dishCuration';
+import { Check, X, Pencil, BookOpen, Sparkles, Eye, Utensils } from 'lucide-react';
+import { REJECTION_REASONS, resolveDishImage } from '../lib/dishCuration';
 import { resolveDishTitle, resolveDishTags } from '../hooks/useDishCuration';
 import { Button } from './ui/Button';
 import { RecipeDetailSheet } from './RecipeDetailSheet';
@@ -131,6 +131,10 @@ export function DishCurationFlow({ curation, recipes, libraryShortlist }) {
     const dishRecipe = currentDish
         ? (currentDish.recipe ?? (currentDish.source === 'library' ? recipes?.find((r) => r.id === currentDish.recipeId) : null))
         : null;
+    // Never a broken image, and never an empty box: null means the card renders its own
+    // placeholder and says which kind of nothing it is (a library dish with no photo yet, or a
+    // dish that was just invented). See resolveDishImage in src/lib/dishCuration.js.
+    const dishImage = currentDish ? resolveDishImage(currentDish, recipes) : null;
 
     return (
         <div className="flex-1 relative min-h-0">
@@ -176,6 +180,39 @@ export function DishCurationFlow({ curation, recipes, libraryShortlist }) {
                 // scrolled). shrink-0 forces the card to its natural content height so the *container*
                 // is what overflows and scrolls, not the card silently shrinking.
                 <div className="card shrink-0" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    {/* The photo leads, the same way it does everywhere else in the app — this
+                        card was the one place a recipe appeared without one. A dish the model
+                        invented has no photo and never will until something generates one, so it
+                        says so in the fallback rather than showing a broken image or an empty
+                        box. Same gradient-and-icon language RecipeCard uses for its fallback. */}
+                    <div
+                        className="relative w-full overflow-hidden"
+                        style={{
+                            aspectRatio: '16 / 9',
+                            borderRadius: 'var(--r-md)',
+                            border: '1px solid var(--line)',
+                            background: 'var(--board-2)',
+                        }}
+                    >
+                        {dishImage ? (
+                            <img
+                                src={dishImage}
+                                alt={title}
+                                className="absolute inset-0 w-full h-full object-cover"
+                            />
+                        ) : (
+                            <div
+                                className="absolute inset-0 flex flex-col items-center justify-center gap-1 px-4 text-center"
+                                style={{ background: 'linear-gradient(160deg, var(--board-2), var(--board))' }}
+                            >
+                                <Utensils size={16} strokeWidth={1.5} style={{ color: 'var(--chalk-dim)' }} />
+                                <span className="t-eyebrow" style={{ color: 'var(--chalk-dim)' }}>
+                                    {currentDish.source === 'library' ? 'No photo yet' : 'New idea — no photo'}
+                                </span>
+                            </div>
+                        )}
+                    </div>
+
                     <div className="flex items-center gap-2">
                         {currentDish.source === 'library'
                             ? <span className="badge-grease" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><BookOpen size={9} strokeWidth={2} /> Library</span>

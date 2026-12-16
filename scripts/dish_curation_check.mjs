@@ -58,7 +58,7 @@ registerHooks({
     },
 });
 
-const { REJECTION_REASONS, parseTargetCount, proposeDish } = await import('../src/lib/dishCuration.js');
+const { REJECTION_REASONS, parseTargetCount, proposeDish, resolveDishImage } = await import('../src/lib/dishCuration.js');
 const { RECIPE_SCHEMA } = await import('../src/lib/recipeExtraction.js');
 const { UNIT_SYSTEM_INSTRUCTIONS } = await import('../src/lib/unitPreference.js');
 
@@ -150,6 +150,46 @@ check('the list is exactly the five the UI serves', REJECTION_REASONS, [
     'Too much effort',
     'Wrong season',
 ]);
+
+console.log('\nresolveDishImage — the photo the suggestion card shows');
+
+// The card used to render a recipe with no picture at all, which is the one place in the app
+// that did. Section 5 of scripts/bucket_check.mjs guards the other half of "always render
+// something"; this guards "never render a broken image".
+const PHOTO_LIBRARY = [
+    { id: 'r-photo', title: 'Carbonara', image_url: 'https://example.test/a.jpg' },
+    { id: 'r-blank', title: 'Udon', image_url: '' },
+    { id: 'r-bare', title: 'Bare' },
+    { id: 'r-null', title: 'Nulled', image_url: null },
+];
+
+check('a library dish with a photo shows it',
+    resolveDishImage({ source: 'library', recipeId: 'r-photo' }, PHOTO_LIBRARY),
+    'https://example.test/a.jpg');
+check('an empty image_url is no photo, not an empty src',
+    resolveDishImage({ source: 'library', recipeId: 'r-blank' }, PHOTO_LIBRARY), null);
+check('a missing image_url is no photo',
+    resolveDishImage({ source: 'library', recipeId: 'r-bare' }, PHOTO_LIBRARY), null);
+check('a null image_url is no photo',
+    resolveDishImage({ source: 'library', recipeId: 'r-null' }, PHOTO_LIBRARY), null);
+
+// A dish with its own body — an invented one, or a library dish modified in place.
+check('a dish body with a photo shows it',
+    resolveDishImage({ source: 'generated', recipe: { title: 'Lamb', image_url: 'https://example.test/l.jpg' } },
+        PHOTO_LIBRARY),
+    'https://example.test/l.jpg');
+check('an invented dish has no photo, and says so by returning null',
+    resolveDishImage({ source: 'generated', recipe: { title: 'Lamb' } }, PHOTO_LIBRARY), null);
+check('a body photo wins over a stale library lookup',
+    resolveDishImage({ source: 'library', recipeId: 'r-photo', recipe: { title: 'Edited', image_url: 'https://example.test/edited.jpg' } },
+        PHOTO_LIBRARY),
+    'https://example.test/edited.jpg');
+
+check('a library reference with no matching row is null, not a crash',
+    resolveDishImage({ source: 'library', recipeId: 'r-gone' }, PHOTO_LIBRARY), null);
+check('no dish at all is null', resolveDishImage(null, PHOTO_LIBRARY), null);
+check('no library to search is null, not a crash',
+    resolveDishImage({ source: 'library', recipeId: 'r-photo' }, undefined), null);
 
 console.log('\nproposeDish — the request it sends');
 
