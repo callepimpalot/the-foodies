@@ -206,7 +206,13 @@ function loadJsx(relativePathOrUrl, globals = null) {
         if (typeof spec === 'string' && spec.startsWith('.')) {
             const resolved = resolveSpecifier(baseRequire, spec);
             if (!resolved) throw new Error(`Cannot resolve '${spec}' from ${key}`);
-            if (resolved.endsWith('.jsx')) return loadJsx(pathToFileURL(resolved));
+            // `.js` as well as `.jsx`: the app's own modules are plain ESM, and a component file
+            // may re-import one of them (ArchetypeContext.jsx -> ./archetypes). Loading it the
+            // same way is what keeps a single react stub, so `createContext()` inside it is the
+            // context this script recorded. Routing it to baseRequire instead gives it the real
+            // react and a second, unrecorded context object — which reads as "the provider does
+            // not provide the context".
+            if (resolved.endsWith('.jsx') || resolved.endsWith('.js')) return loadJsx(pathToFileURL(resolved));
             return baseRequire(resolved);
         }
         return baseRequire(spec);
@@ -280,7 +286,13 @@ function check(name, actual, expected) {
 /* ------------------------------------------------------------------ load */
 
 const mod = loadJsx('../src/context/ArchetypeContext.jsx');
-const { ARCHETYPES, ArchetypeProvider, useArchetype } = mod;
+const { ArchetypeProvider } = mod;
+// ARCHETYPES, ArchetypeContext and useArchetype live in `src/context/archetypes.js`, not in the
+// .jsx: the fast-refresh lint rule forbids a file that exports a component from exporting
+// anything else, so the non-component exports were moved out. The .jsx re-imports them, so the
+// loader's path-keyed cache hands both call sites the same module and therefore the same context.
+const archetypes = loadJsx('../src/context/archetypes.js');
+const { ARCHETYPES, useArchetype } = archetypes;
 const ArchetypeContext = createdContexts[0];
 const KEY = 'meal_buddy_archetype';
 
