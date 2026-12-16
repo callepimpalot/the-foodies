@@ -30,6 +30,7 @@ The Capture → Plan → Shop → Cook loop is built and live in production. Mos
 
 | Feature | Brief File | Status |
 |---|---|---|
+| Plan-first — open on the food, not the calendar | FEATURE_plan_first.md | 🔴 IN PROGRESS — bucket schema shipped 2026-12-16 (#78); UI, per-day lock and shop-by-dates ordered in the brief. Written because the live database held 9 recipes and 0 plans: the app asked for a week before the household had chosen any food. |
 | Taste Model — post-meal feedback feeding AI suggestions | FEATURE_taste_model.md | 🔴 NOT STARTED — promoted from PROJECT.md's Deferred/Vault at user's request; its open questions are now DECIDED (see the brief's DECISIONS section); queued for build (Aug 21, 2026) |
 | Families & Households — two adults, one plan, real accounts | FEATURE_family_households.md | 🟡 DECISIONS ANSWERED (2026-09-26), NOT STARTED — all six open questions are now answered in the brief (Q1 private captures, Q2 the 400 imported recipes are deleted, Q3 many-to-many in the schema, Q4 owner + member, Q5 the household keeps everything, Q6 invite link + password). Still gated on TASK_07 shipping first. (Aug 22, 2026; decisions Sept 26, 2026) |
 
