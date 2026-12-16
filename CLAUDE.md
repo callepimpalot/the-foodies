@@ -14,6 +14,9 @@ React 19 + Vite 7 + **JavaScript (`.jsx`/`.js`)** + Tailwind CSS 3 + Supabase. D
 
 Note: the codebase is **plain JavaScript, not TypeScript** — there is no `tsconfig.json` and no `.ts` files in the app. Any doc that says "TypeScript" is stale; trust this file.
 
+## Working agreement — read this before changing anything
+`.agent/WORKING-AGREEMENT.md` is the authority on how work happens here: what the merge gate is, who may merge, and which database changes are allowed unasked. It supersedes any older guardrail list. If a doc contradicts it, it wins.
+
 ## Source of truth — read before any work
 - `.agent/PROJECT.md` — vision, current status, deferred/vault ideas
 - `.agent/DESIGN_SYSTEM.md` — all colors, type, spacing ("The Chit Rail"; never hardcode values)
