@@ -73,8 +73,10 @@ const { describeApiError, RECIPE_SCHEMA } = await import(
 
 console.log('\nModel mapping');
 check('the app\'s flash name maps to the namespaced id',
-    resolveModel('gemini-2.5-flash'), 'google/gemini-2.5-flash');
-check('pro maps through too', resolveModel('gemini-2.5-pro'), 'google/gemini-2.5-pro');
+    resolveModel('gemini-2.5-flash'), 'google/gemini-3.7-flash');
+check('pro maps through too', resolveModel('gemini-2.5-pro'), 'google/gemini-3.1-pro-preview');
+check('the old flash-lite name still resolves', resolveModel('gemini-2.0-flash'), 'google/gemini-3.1-flash-lite');
+check('no mapped target is a retired model id', resolveModel('gemini-2.5-flash') !== 'google/gemini-2.5-flash', true);
 check('an OpenRouter id is passed through untouched',
     resolveModel('openai/gpt-4o-mini'), 'openai/gpt-4o-mini');
 check('an unknown name falls back rather than failing',
@@ -158,7 +160,7 @@ const full = toOpenRouterBody({
     config: { responseSchema: RECIPE_SCHEMA, maxOutputTokens: 100, systemInstruction: 'sys' },
 });
 check('the full body puts system first, then user', full.messages.map((m) => m.role), ['system', 'user']);
-check('and targets the mapped model', full.model, 'google/gemini-2.5-flash');
+check('and targets the mapped model', full.model, 'google/gemini-3.7-flash');
 
 /* ------------------------------------------------------------------ 4. response -> text */
 
@@ -234,7 +236,7 @@ async function loadHandler(env) {
     calls = [];
     stubFetch();
     nextReply = jsonRes(200, {
-        model: 'google/gemini-2.5-flash',
+        model: 'google/gemini-3.7-flash',
         choices: [{ message: { content: '{"title":"Tuscan Salmon"}' } }],
         usage: { total_tokens: 12 },
     });
@@ -250,7 +252,7 @@ async function loadHandler(env) {
     check('{ text } comes back in the client\'s shape', body.text, '{"title":"Tuscan Salmon"}');
     check('exactly one upstream call', calls.length, 1);
     check('it went to OpenRouter', calls[0].url, OPENROUTER_ENDPOINT);
-    check('the model was mapped', calls[0].body.model, 'google/gemini-2.5-flash');
+    check('the model was mapped', calls[0].body.model, 'google/gemini-3.7-flash');
     check('the key was sent as a bearer token',
         calls[0].headers.Authorization, 'Bearer or-test-key');
     check('the image survived as a data uri',

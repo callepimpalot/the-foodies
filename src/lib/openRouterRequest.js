@@ -31,13 +31,30 @@
 export const OPENROUTER_ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 
 /** What the app asks for, and what it gets. Kept as a map so the choice is in one place. */
-export const OPENROUTER_DEFAULT_MODEL = 'google/gemini-2.5-flash';
+export const OPENROUTER_DEFAULT_MODEL = 'google/gemini-3.7-flash';
 
+/**
+ * The app's own model names -> the OpenRouter id that actually serves them.
+ *
+ * This table is resolved SERVER-side, in `netlify/functions/gemini.js` — not in the browser.
+ * That is the whole reason it is the only place that has to change: a phone (or a desktop)
+ * holding a PWA bundle cached from an older deploy still asks for `gemini-2.5-flash`, and
+ * re-pointing that key fixes that client too, with no redeploy on its side. Do not delete a
+ * key because the model behind it is gone — re-point it.
+ *
+ * Provider retirement is a real failure mode here, not a hypothetical. On 2026-12-16 every id
+ * this table used to name had been withdrawn from OpenRouter, so every AI call in the app
+ * failed at once and the only symptom the user saw was a generic error on any screen that
+ * talks to a model. Pinned by `scripts/openrouter_proxy_check.mjs` — and remember that a
+ * passing offline check cannot tell you the id still exists upstream. Verify the ids against
+ * OpenRouter's live catalogue when a call starts failing, not when a check goes red.
+ */
 const MODEL_MAP = {
-    // The app's own model names -> OpenRouter's namespaced ids. Same models, different route.
-    'gemini-2.5-flash': 'google/gemini-2.5-flash',
-    'gemini-2.5-pro': 'google/gemini-2.5-pro',
-    'gemini-2.0-flash': 'google/gemini-2.0-flash-001',
+    // Legacy app-side names. Keys are kept even when the model behind them is retired, because
+    // cached clients still send them.
+    'gemini-2.5-flash': 'google/gemini-3.7-flash',
+    'gemini-2.5-pro': 'google/gemini-3.1-pro-preview',
+    'gemini-2.0-flash': 'google/gemini-3.1-flash-lite',
 };
 
 /**
