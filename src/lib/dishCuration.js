@@ -10,6 +10,32 @@ export const REJECTION_REASONS = [
     'Wrong season',
 ];
 
+/**
+ * The photo to show for a dish the app is proposing, or null.
+ *
+ * Lives here rather than beside `resolveDishTitle`/`resolveDishTags` in
+ * `useDishCuration.js` for one reason: this file has no React in it, so it can be
+ * asserted directly by `scripts/dish_curation_check.mjs`. The two resolvers in the
+ * hook are the same three-line shape and are only untested because that file pulls
+ * React in.
+ *
+ * The rule is the one `RecipeCard` states: `image_url` only, and an empty string
+ * counts as no photo. A dish the model invented has no photo and never will until
+ * something generates one, so this returns null for it and the card is expected to
+ * say so rather than render a broken image.
+ */
+export function resolveDishImage(dish, recipes) {
+    if (!dish) return null;
+
+    const fromLibrary = dish.source === 'library' && dish.recipeId
+        ? recipes?.find((r) => r.id === dish.recipeId)
+        : null;
+
+    const url = dish.recipe?.image_url ?? fromLibrary?.image_url;
+    return typeof url === 'string' && url.length > 0 ? url : null;
+}
+
+
 // Picks an explicit meal count out of the opening message ("4 meals", "3 dinners") — returns null
 // when none is stated, so the UI can ask instead of guessing at how many dishes to curate.
 export function parseTargetCount(text) {
